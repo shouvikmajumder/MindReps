@@ -1,0 +1,190 @@
+.study-screen {
+  --ink: #35251f;
+  --muted: #705d53;
+  --accent: #963f27;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 40px 20px;
+  color: var(--ink);
+  background: #fff8ef;
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.study-shell {
+  width: min(100%, 400px);
+  min-width: 0;
+}
+
+.study-brand,
+.study-panel h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.15;
+}
+
+.study-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 2rem;
+  margin-bottom: 28px;
+}
+
+.study-brand svg {
+  color: var(--accent);
+}
+
+.study-panel {
+  padding: 36px;
+  border-radius: 20px;
+  border: 1px solid #ebded1;
+  background: white;
+  box-shadow: 0 12px 36px #6333160a, 0 2px 6px #63331608;
+}
+
+.study-panel h1 {
+  font-size: 2rem;
+}
+
+.study-panel p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: .9375rem;
+}
+
+.study-panel form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.study-panel label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.study-panel input {
+  min-width: 0;
+  min-height: 48px;
+  width: 100%;
+  padding: 10px 14px;
+  background: white;
+  border: 1px solid #99877e;
+  border-radius: 9px;
+  font-size: 1rem;
+}
+
+.study-panel input::placeholder {
+  color: #807068;
+}
+
+.study-panel :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.study-password {
+  position: relative;
+}
+
+.study-password input {
+  padding-right: 52px;
+}
+
+.study-password button {
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.study-password button:hover {
+  background: #fff1e5;
+  color: var(--ink);
+}
+
+.study-panel #password-help {
+  font-size: .8125rem;
+  margin-top: 5px;
+}
+
+.study-panel [role="alert"] {
+  background: #fff1ed;
+  color: #882917;
+  padding: 12px 14px;
+  border-radius: 9px;
+}
+
+.study-panel form [role="alert"] {
+  margin-top: 0;
+}
+
+.study-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 24px;
+  padding: 10px 12px;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+form .study-action {
+  margin-top: 4px;
+}
+
+.study-action:hover {
+  background: #7c311d;
+}
+
+.study-action:disabled {
+  background: #77584e;
+  cursor: wait;
+}
+
+.study-panel .study-switch {
+  margin-top: 24px;
+  text-align: center;
+  font-size: .9rem;
+}
+
+.study-switch a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .study-screen {
+    padding-block: 32px;
+  }
+
+  .study-panel {
+    background: transparent;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .study-brand {
+    margin-bottom: 36px;
+  }
+}
