@@ -71,3 +71,18 @@ def test_malformed_key_is_not_echoed(api):
     response = client.put(URL, json={"api_key": ["fake-key"]})
     assert response.status_code == 422
     assert "fake-key" not in response.text
+
+
+@pytest.mark.parametrize("upstream,expected", [(401, 401), (500, 503)])
+def test_auth_failure_stops_before_provider(api, monkeypatch, upstream, expected):
+    client, _ = api
+
+    async def failed_auth(url, **kwargs):
+        return httpx.Response(upstream, request=httpx.Request("POST", url))
+
+    async def unexpected_call(*args, **kwargs):
+        pytest.fail("Provider called before authentication")
+
+    monkeypatch.setattr(app.state.http, "post", failed_auth)
+    monkeypatch.setattr(app.state.http, "get", unexpected_call)
+    assert client.put(URL, json=KEY).status_code == expected

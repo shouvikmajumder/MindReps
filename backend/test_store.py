@@ -28,3 +28,13 @@ def test_disconnect_during_check():
     store.remove("a")
     assert not store.finish("a", ticket, "fake")
     assert store.get("a") is None
+
+
+def test_newest_verification_wins():
+    store = Store()
+    store.finish("a", store.begin("a"), "initial")
+    first = store.begin("a")
+    second = store.begin("a")
+    assert store.finish("a", second, "replacement")
+    assert not store.finish("a", first, "stale")
+    assert store.get("a") == "replacement"
