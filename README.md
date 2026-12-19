@@ -28,3 +28,7 @@ Run `npm test` for mocked authentication tests and `npm run build` for type chec
 For a live check, create an account, follow the confirmation email, and refresh the dashboard. Sign out and visit `/dashboard` directly to verify that it redirects to sign-in. Sign in again with the confirmed account.
 
 When deploying, configure the production site and login redirect URLs in Supabase and serve `index.html` for client routes, including `/login`, `/signup`, and `/dashboard`.
+
+## Engineering workflow
+
+See [product scope](docs/product.md), [architecture](docs/architecture.md), [agent instructions](AGENTS.md) and the [Symphony operator guide](docs/symphony.md).
