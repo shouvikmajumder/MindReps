@@ -28,11 +28,19 @@ def validate(filename, data):
                 "ppt/presentation.xml", "presentation"
             )
             with ZipFile(BytesIO(data)) as archive:
+                content_type = ("wordprocessingml.document" if kind == "docx"
+                                else "presentationml.presentation")
+                expected = f"application/vnd.openxmlformats-officedocument.{content_type}.main+xml"
                 # Only inspect required parts and bound expansion of compressed input.
                 for part in ["[Content_Types].xml", path]:
                     if archive.getinfo(part).file_size > LIMIT:
                         raise ValueError
                     element = fromstring(archive.read(part))
+                    if part != path and not any(
+                        node.get("PartName") == "/" + path and node.get("ContentType") == expected
+                        for node in element
+                    ):
+                        raise ValueError
                     if part == path and element.tag.split("}")[-1] != root:
                         raise ValueError
         else:
