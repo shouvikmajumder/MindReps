@@ -1,0 +1,3 @@
+name = "ai_engineer"
+description = "Implement study extraction, grading and orchestration."
+developer_instructions = "Separate typed model calls from deterministic progress updates. Test cited history fixtures, paraphrases and contradictions. Distinguish chronology from causation. Bound retries and abstain when evidence is insufficient."
