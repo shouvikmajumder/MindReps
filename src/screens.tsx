@@ -1,12 +1,14 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from './auth'
+import { createPreviewConnection } from './connection'
+import { OpenAIConnection } from './OpenAIConnection'
 import './screens.css'
 
-function Layout({ children }: { children: ReactNode }) {
+function Layout({ children, dashboard = false }: { children: ReactNode, dashboard?: boolean }) {
   return (
     <main className="study-screen">
-      <div className="study-shell">
+      <div className={dashboard ? 'study-shell study-dashboard' : 'study-shell'}>
         <div className="study-brand">
           <svg viewBox="0 0 48 44" width="46" height="42" fill="none" aria-hidden="true">
             <path d="M24 3v5m-11-.8 3.2 4.1M35 7.2l-3.2 4.1" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" />
@@ -126,6 +128,7 @@ function AuthForm({ signup }: { signup: boolean }) {
 
 export function Dashboard() {
   const { user, signOut } = useAuth()
+  const [connection] = useState(createPreviewConnection)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -142,13 +145,15 @@ export function Dashboard() {
   }
 
   return (
-    <Layout>
-      <h1>Welcome to MindReps</h1>
-      <p>Signed in as <strong>{user?.email}</strong></p>
+    <Layout dashboard>
+      <OpenAIConnection service={connection} />
       {message && <p role="alert">{message}</p>}
-      <button className="study-action" onClick={logout} disabled={busy}>
-        {busy ? 'Signing out…' : 'Sign out'}
-      </button>
+      <footer className="study-account">
+        <span><span className="sr-only">Signed in as </span><span>{user?.email}</span></span>
+        <button type="button" onClick={logout} disabled={busy}>
+          {busy ? 'Signing out…' : 'Sign out'}
+        </button>
+      </footer>
     </Layout>
   )
 }

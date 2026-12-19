@@ -1,0 +1,59 @@
+.connection-tag {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  color: #74301c;
+  background: #f9ddc7;
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .04em;
+}
+
+.connection p strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.connection form {
+  margin-top: 22px;
+  gap: 12px;
+}
+
+.connection-samples {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 18px;
+  margin-top: 2px;
+}
+
+.connection-samples button,
+.connection-billing a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.connection-samples button {
+  cursor: pointer;
+  min-height: 44px;
+  font-size: .8125rem;
+  text-align: left;
+}
+
+.connection-samples button:disabled {
+  color: var(--muted);
+  cursor: wait;
+}
+
+.connection .connection-billing {
+  margin-top: 16px;
+  font-size: .8125rem;
+}
+
+.connection .study-action:disabled[aria-busy="false"] {
+  background: #e9dfd8;
+  color: #66564c;
+  cursor: not-allowed;
+}

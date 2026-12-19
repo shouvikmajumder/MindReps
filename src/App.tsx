@@ -11,7 +11,7 @@ function AppRoutes() {
   if (user) {
     return (
       <Routes>
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<Dashboard key={user.id} />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     )
