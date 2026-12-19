@@ -13,14 +13,6 @@ export function OpenAIConnection({ service }: { service: ConnectionService }) {
   const connected = phase === 'connected'
   const invalid = phase === 'invalid'
 
-  function fillSample(value: string) {
-    if (!input.current || checking) return
-    input.current.value = value
-    setHasKey(true)
-    input.current.focus()
-    setPhase('idle')
-  }
-
   async function connect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (checking || !input.current) return
@@ -64,7 +56,7 @@ export function OpenAIConnection({ service }: { service: ConnectionService }) {
       ) : (
         <>
           <p>Your API key will let MindReps generate practice questions from your notes.</p>
-          <p id="preview-note"><strong>Use a sample key only.</strong> Don’t enter a real API key. This preview makes no OpenAI requests or charges.</p>
+          <p id="preview-note"><strong>Enter demo-mindreps only.</strong> Don’t enter a real API key. This preview makes no OpenAI requests or charges.</p>
           <form onSubmit={connect} autoComplete="off">
             <div>
               <label htmlFor="openai-key">OpenAI API key</label>
@@ -86,12 +78,8 @@ export function OpenAIConnection({ service }: { service: ConnectionService }) {
                   </svg>
                 </button>
               </div>
-              <div className="connection-samples">
-                <button type="button" disabled={checking} onClick={() => fillSample(SAMPLE_KEY)}>Use sample key</button>
-                <button type="button" disabled={checking} onClick={() => fillSample(FAILURE_KEY)}>Try a temporary error</button>
-              </div>
             </div>
-            {invalid && <p role="alert" id="key-error">Invalid sample key. Choose “Use sample key” and try again.</p>}
+            {invalid && <p role="alert" id="key-error">Invalid sample key. Enter demo-mindreps.</p>}
             {phase === 'unavailable' && <p role="alert">The sample service is temporarily unavailable. Retry with the same key.</p>}
             <button className="study-action" type="submit" disabled={checking || !hasKey} aria-busy={checking} aria-live="polite">
               {checking ? 'Checking…' : phase === 'unavailable' ? 'Retry' : 'Connect OpenAI'}

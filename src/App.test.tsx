@@ -73,7 +73,7 @@ it('previews a masked sample locally and clears it on disconnect', async () => {
   vi.stubGlobal('fetch', fetch)
   const save = vi.spyOn(Storage.prototype, 'setItem')
   expect(button('Connect OpenAI')).toBeDisabled()
-  await user.click(button('Use sample key'))
+  await user.type(keyField(), SAMPLE_KEY)
   expect(keyField()).toHaveValue(SAMPLE_KEY)
   expect(keyField()).toHaveAttribute('type', 'password')
   await user.click(button('Show API key'))
@@ -103,7 +103,7 @@ it('rejects non-sample input without echoing it or sending it anywhere', async (
 
 it('recovers from a simulated outage and resets on a change of user', async () => {
   const user = start('/dashboard', true)
-  await user.click(button('Try a temporary error'))
+  await user.type(keyField(), 'demo-retry')
   await user.click(button('Connect OpenAI'))
   await user.click(await screen.findByRole('button', { name: 'Retry' }))
   expect(await screen.findByText('OpenAI connected')).toBeVisible()
