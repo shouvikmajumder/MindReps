@@ -1,0 +1,71 @@
+.study-shell.study-dashboard { width: min(100%, 980px); }
+.library {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 44px;
+}
+.library h2 { font: bold 1.5rem Georgia, serif; }
+.library small { color: var(--muted); font-weight: 400; }
+.library fieldset { display: grid; gap: 18px; min-width: 0; }
+.library textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid #99877e;
+  padding: 10px 14px;
+  border-radius: 9px;
+  resize: vertical;
+}
+.library textarea::placeholder { color: #807068; }
+.library .drop-zone {
+  position: relative;
+  cursor: pointer;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  border: 2px dashed #c5957e;
+  border-radius: 14px;
+  padding: 22px 8px;
+  color: var(--accent);
+  background: #fff8ef;
+}
+.library .drop-zone input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.library .drop-zone:is(.over,:hover,:focus-within) {
+  border-color: var(--accent);
+  background: #fcebd9;
+}
+.drop-zone:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.set-row, .file-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 10px;
+  border-bottom: 1px solid #ebded1;
+  font-size: .9rem;
+}
+.set-row { padding: 14px 0; }
+.set-row small { display: block; }
+.library button { cursor: pointer; min-height: 44px; }
+.library button:disabled { cursor: default; }
+.set-row button:first-child, .file-row button:first-child { text-align: left; }
+.library button:not(.study-action), .study-dashboard summary { color: var(--accent); }
+.library button:not(:disabled):hover { text-decoration: underline; }
+.file-row { grid-template-columns: minmax(0,1fr) auto 36px; }
+.file-row button:last-child { font-size: 1.4rem; }
+.study-dashboard details {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid #ebded1;
+}
+.study-dashboard summary { cursor: pointer; font-weight: 600; }
+.study-dashboard .connection { margin-top: 16px; max-width: 440px; }
+.study-dashboard .connection h2 { font: bold 1.35rem Georgia, serif; }
+@media (max-width: 760px) {
+  .library { grid-template-columns: minmax(0,1fr); gap: 28px; }
+}

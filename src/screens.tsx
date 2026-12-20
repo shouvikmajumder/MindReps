@@ -1,9 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from './auth'
-import { createPreviewConnection } from './connection'
-import { OpenAIConnection } from './OpenAIConnection'
+import { connectionRequest } from './api'
+import { SessionConnection } from './SessionConnection'
 import './screens.css'
+import { StudyLibrary } from './StudyLibrary'
 
 function Layout({ children, dashboard = false }: { children: ReactNode, dashboard?: boolean }) {
   return (
@@ -128,7 +129,6 @@ function AuthForm({ signup }: { signup: boolean }) {
 
 export function Dashboard() {
   const { user, signOut } = useAuth()
-  const [connection] = useState(createPreviewConnection)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -136,6 +136,8 @@ export function Dashboard() {
     setBusy(true)
     setMessage('')
     try {
+      // A backend outage must not lock a student into the browser session.
+      if (user) await connectionRequest(user.id, 'DELETE').catch(() => {})
       await signOut()
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : 'Couldn’t sign out. Please try again.')
@@ -146,7 +148,10 @@ export function Dashboard() {
 
   return (
     <Layout dashboard>
-      <OpenAIConnection service={connection} />
+      {user && !busy && <>
+        <StudyLibrary userId={user.id} />
+        <SessionConnection userId={user.id} />
+      </>}
       {message && <p role="alert">{message}</p>}
       <footer className="study-account">
         <span><span className="sr-only">Signed in as </span><span>{user?.email}</span></span>

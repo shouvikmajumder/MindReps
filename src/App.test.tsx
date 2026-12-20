@@ -4,10 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { App } from './App'
-import { SAMPLE_KEY } from './connection'
+
+vi.mock('./StudyLibrary', () => ({ StudyLibrary: () => null }))
 
 const auth = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
+  getSession: vi.fn(),
   signUp: vi.fn(),
   signOut: vi.fn(),
   onAuthStateChange: vi.fn(),
@@ -19,11 +21,16 @@ const password = 'example123'
 const session = { user: { id: 'student', email } }
 
 function start(path: string, restored = false) {
+  auth.getSession.mockResolvedValue({ data: { session: { ...session, access_token: 'fake' } } })
+  vi.stubGlobal('fetch', vi.fn(async (_url, options) => ({
+    ok: true, json: async () => ({ connected: options.method === 'PUT' }),
+  })))
   auth.onAuthStateChange.mockImplementation(callback => {
     callback('INITIAL_SESSION', restored ? session : null)
     return { data: { subscription: { unsubscribe: vi.fn() } } }
   })
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  if (restored) screen.getByText(/OpenAI connection/).click()
   return userEvent.setup()
 }
 
@@ -67,49 +74,67 @@ it('restores a session on a fresh visit', () => {
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const keyField = () => screen.getByLabelText('OpenAI API key')
 
-it('previews a masked sample locally and clears it on disconnect', async () => {
+it('connects with the current token and disconnects without storing the key', async () => {
   const user = start('/dashboard', true)
-  const fetch = vi.fn()
-  vi.stubGlobal('fetch', fetch)
+  const field = await screen.findByLabelText('OpenAI API key')
   const save = vi.spyOn(Storage.prototype, 'setItem')
   expect(button('Connect OpenAI')).toBeDisabled()
-  await user.click(button('Use sample key'))
-  expect(keyField()).toHaveValue(SAMPLE_KEY)
-  expect(keyField()).toHaveAttribute('type', 'password')
+  await user.type(field, 'fake-key')
+  expect(field).toHaveAttribute('type', 'password')
   await user.click(button('Show API key'))
-  expect(keyField()).toHaveAttribute('type', 'text')
+  expect(field).toHaveAttribute('type', 'text')
   await user.click(button('Hide API key'))
-  await user.click(button('Connect OpenAI'))
-  expect(button(/Checking/)).toBeDisabled()
+  await user.click(field)
+  await user.keyboard('{Enter}')
   expect(await screen.findByText('OpenAI connected')).toBeVisible()
-  expect(screen.queryByDisplayValue(SAMPLE_KEY)).toBeNull()
+  expect(fetch).toHaveBeenCalledWith('/api/v1/openai', expect.objectContaining({
+    headers: expect.objectContaining({Authorization: 'Bearer fake'}),
+    method: 'PUT', body: JSON.stringify({ api_key: 'fake-key' }),
+  }))
+  expect(field).toHaveValue('')
   await user.click(button('Disconnect'))
-  expect(keyField()).toHaveValue('')
-  expect(fetch).not.toHaveBeenCalled()
+  expect(await screen.findByText('Connect OpenAI')).toBeVisible()
   expect(save).not.toHaveBeenCalled()
 })
 
-it('rejects non-sample input without echoing it or sending it anywhere', async () => {
+it('restores a connection and keeps it after an invalid replacement', async () => {
   const user = start('/dashboard', true)
-  const fetch = vi.fn()
-  vi.stubGlobal('fetch', fetch)
-  await user.type(keyField(), 'other-input')
-  await user.click(button('Connect OpenAI'))
-  expect(screen.getByRole('alert')).toHaveTextContent(/sample/i)
-  expect(document.body).not.toHaveTextContent('other-input')
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({ connected: true }))
+    .mockResolvedValueOnce(new Response(null, { status: 422 }))
+  await screen.findByText('OpenAI connected')
+  await user.type(keyField(), 'incorrect')
+  await user.click(button('Replace key'))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Invalid OpenAI key')
   expect(keyField()).toHaveValue('')
-  expect(fetch).not.toHaveBeenCalled()
+  expect(button('Disconnect')).toBeEnabled()
 })
 
-it('recovers from a simulated outage and resets on a change of user', async () => {
+it('clears the field on an outage and accepts a retry', async () => {
   const user = start('/dashboard', true)
-  await user.click(button('Try a temporary error'))
-  await user.click(button('Connect OpenAI'))
-  await user.click(await screen.findByRole('button', { name: 'Retry' }))
-  expect(await screen.findByText('OpenAI connected')).toBeVisible()
-  const emit = auth.onAuthStateChange.mock.calls[0][0]
-  act(() => emit('SIGNED_IN', {user: { id: 'another', email: 'another@example.com' }}))
+  await screen.findByLabelText('OpenAI API key')
+  vi.mocked(fetch).mockRejectedValueOnce(new Error('offline'))
+  await user.type(keyField(), 'fake{Enter}')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Service unavailable')
   expect(keyField()).toHaveValue('')
+  await user.type(keyField(), 'fake{Enter}')
+  expect(await screen.findByText('OpenAI connected')).toBeVisible()
+})
+
+it('requests cleanup before logout and resets on same-user sign-in', async () => {
+  const user = start('/dashboard', true)
+  const emit = auth.onAuthStateChange.mock.calls[0][0]
+  await user.type(await screen.findByLabelText('OpenAI API key'), 'fake{Enter}')
+  await screen.findByText('OpenAI connected')
+  vi.mocked(fetch).mockRejectedValueOnce(new Error('offline'))
+  auth.signOut.mockImplementation(async () => {
+    expect(fetch).toHaveBeenLastCalledWith('/api/v1/openai', expect.objectContaining({ method: 'DELETE' }))
+    emit('SIGNED_OUT', null)
+    return { error: null }
+  })
+  await user.click(screen.getByText('Sign out'))
+  await screen.findByText('Welcome back')
+  act(() => emit('SIGNED_IN', session))
+  expect(await screen.findByLabelText('OpenAI API key')).toHaveValue('')
   expect(screen.queryByText('OpenAI connected')).toBeNull()
 })
 
@@ -156,4 +181,17 @@ it('prevents repeated submissions while waiting for authentication', async () =>
 it('explains expired confirmation links', () => {
   start('/login#error=access_denied&error_code=otp_expired')
   expect(screen.getByRole('alert')).toHaveTextContent(/expired/)
+})
+
+it('drops unsubmitted input when another student signs in', async () => {
+  const user = start('/dashboard', true)
+  await user.type(await screen.findByLabelText('OpenAI API key'), 'private-draft')
+  const next = { user: { id: 'other', email: 'other@example.com' }, access_token: 'other' }
+  auth.getSession.mockResolvedValue({ data: { session: next } })
+  const emit = auth.onAuthStateChange.mock.calls[0][0]
+  act(() => emit('SIGNED_IN', next))
+  expect(await screen.findByLabelText('OpenAI API key')).toHaveValue('')
+  expect(fetch).toHaveBeenLastCalledWith('/api/v1/openai', expect.objectContaining({
+    headers: expect.objectContaining({ Authorization: 'Bearer other' }),
+  }))
 })

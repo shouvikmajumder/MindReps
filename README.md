@@ -6,7 +6,7 @@ Students will answer questions in their own words, get feedback linked to the or
 
 ## Run locally
 
-MindReps supports email signup, sign-in, session restoration, and sign-out. The dashboard includes an OpenAI connection preview.
+MindReps supports email signup, sign-in, session restoration, and sign-out. The dashboard connects to OpenAI through FastAPI for the current login.
 
 1. Install Node.js 22.12+ and run `npm ci`.
 2. Copy `.env.example` to `.env.local`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. Vite exposes these values to the browser. Never use a secret or service role key here.
@@ -15,11 +15,42 @@ MindReps supports email signup, sign-in, session restoration, and sign-out. The 
 
 Without project settings, you can preview the forms. Submitting them displays a configuration error.
 
-## Preview the OpenAI connection
+## Run the backend
 
-Sign in, choose **Use sample key**, then **Connect OpenAI**. Use **Disconnect** to reset the preview. Choose **Try a temporary error** to test the retry flow. Other input is rejected.
+Use Python 3.12 and a single worker. From the project root run
 
-Use only the supplied samples. The preview runs locally without sending or saving keys. Refreshing the page or signing out clears the simulated connection. No OpenAI credentials are needed in your environment.
+```sh
+python3 -m venv backend/.venv
+source backend/.venv/bin/activate
+python -m pip install -r backend/requirements.txt
+python -m pytest backend
+uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+Tests and `GET /health` work without credentials. Before starting the server for
+live use, export `SUPABASE_URL` (HTTPS) and `SUPABASE_PUBLISHABLE_KEY` in the
+backend shell for the same project as the frontend. No service role is needed.
+A maintainer must review and apply the migration in `supabase/migrations` first.
+It checks the signed-in user's own session through the Supabase REST API.
+Vite proxies `/api` to port 8000. In production use same-origin HTTPS, limit
+request size and rate, and disable logging of headers and request bodies.
+
+## Connect OpenAI
+
+Enter a personal OpenAI API key with permission to list models. The backend
+checks that endpoint without generating content. This does not establish
+billing availability or access to any particular model. Replacement requires
+successful verification. Disconnect removes the stored credential without
+revoking it at OpenAI.
+
+Keys stay in one process, indexed by user and login. Refreshing the browser
+can restore status. Restarting the backend discards all keys. Multiple workers
+or replicas would have inconsistent state. Keys expire after one idle hour
+or eight hours total. Status checks do not count as activity. Until study
+actions are implemented the idle timer runs from connection or replacement.
+The backend enforces expiry on access and sweeps every minute. Logout tries
+to disconnect first. If cleanup fails the key can remain in memory until
+expiration, but the revoked Supabase login cannot retrieve it.
 
 ## Verify authentication
 
@@ -32,3 +63,24 @@ When deploying, configure the production site and login redirect URLs in Supabas
 ## Engineering workflow
 
 See [product scope](docs/product.md), [architecture](docs/architecture.md), [agent instructions](AGENTS.md) and the [Symphony operator guide](docs/symphony.md).
+
+## Private study sets
+
+A maintainer applies both Supabase migrations in order. The second creates
+the private `study-materials` bucket, ownership policies, study sets and
+document records. Check that the project's Storage limit allows 25 MB files
+and the reverse proxy accepts multipart requests up to 26 MB. Keep request
+limits and rate limiting enabled on the proxy. No service-role key is used.
+
+On the dashboard, name a set, select files, optionally describe the desired
+coverage and choose **Create study set**. A set accepts 10 files and 100 MB
+total, with a maximum of 25 MB each. Supported formats are unencrypted PDF,
+DOCX, PPTX and UTF-8 TXT. Validation checks basic structure only. Treat
+downloads as untrusted. Files and coverage are saved privately without
+requiring an OpenAI connection. AI extraction is a future step.
+
+Select a saved set to edit it. Select a saved filename to download it.
+Removing a saved file takes effect immediately after confirmation. Uploads
+run one at a time. After an interruption, choose **Save changes** to retry
+remaining files. If you left the page, reopen the saved set, remove any
+incomplete entries, and reselect those files from your device.
