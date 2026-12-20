@@ -8,10 +8,10 @@ Students will answer questions in their own words, get feedback linked to the or
 
 MindReps supports email signup, sign-in, session restoration, and sign-out. The dashboard connects to OpenAI through FastAPI for the current login.
 
-1. Install Node.js 22.12+ and run `npm ci`.
-2. Copy `.env.example` to `.env.local`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. Vite exposes these values to the browser. Never use a secret or service role key here.
-3. In Supabase Auth, enable email signup and email confirmation. Set the minimum password length to 8. For local development, set the site URL to `http://127.0.0.1:5173` and add `http://127.0.0.1:5173/login` to the allowed redirect URLs.
-4. Run `npm run dev -- --host 127.0.0.1` and open [MindReps](http://127.0.0.1:5173/login). Restart Vite after changing environment variables.
+1. Use Node.js 22.12+ (with nvm, run `nvm install` in this directory) and run `npm ci`.
+2. If these settings are missing, use `.env.example` as a template for `.env.local`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. Vite exposes these values to the browser. Never use a secret or service role key here.
+3. In Supabase Auth, enable email signup and email confirmation. Set the minimum password length to 8. For local development, set the site URL to `http://localhost:5173` and add `http://localhost:5173/login` to the allowed redirect URLs.
+4. Run `npm run dev -- --host localhost` and open [MindReps](http://localhost:5173/login). Restart Vite after changing environment variables.
 
 Without project settings, you can preview the forms. Submitting them displays a configuration error.
 
@@ -30,8 +30,8 @@ uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000
 Tests and `GET /health` work without credentials. Before starting the server for
 live use, export `SUPABASE_URL` (HTTPS) and `SUPABASE_PUBLISHABLE_KEY` in the
 backend shell for the same project as the frontend. No service role is needed.
-A maintainer must review and apply the migration in `supabase/migrations` first.
-It checks the signed-in user's own session through the Supabase REST API.
+A maintainer must review and apply both migrations in `supabase/migrations` first.
+The first verifies active sessions. The second creates the private library.
 Vite proxies `/api` to port 8000. In production use same-origin HTTPS, limit
 request size and rate, and disable logging of headers and request bodies.
 
