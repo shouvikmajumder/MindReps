@@ -86,3 +86,17 @@ def test_auth_failure_stops_before_provider(api, monkeypatch, upstream, expected
     monkeypatch.setattr(app.state.http, "post", failed_auth)
     monkeypatch.setattr(app.state.http, "get", unexpected_call)
     assert client.put(URL, json=KEY).status_code == expected
+
+
+def test_missing_session_function_reports_only_the_category(api, monkeypatch, caplog):
+    client, _ = api
+
+    async def missing(url, **kwargs):
+        return httpx.Response(404, json={"code": "PGRST202", "message": "private-detail"},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(app.state.http, "post", missing)
+    response = client.get(URL)
+    assert response.status_code == 503
+    assert "active session migration" in caplog.text
+    assert "private-detail" not in caplog.text + response.text

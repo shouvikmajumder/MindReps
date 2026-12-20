@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
+    "dev:frontend": "vite",
+    "dev:backend": "node scripts/dev.mjs --backend-only",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run"
