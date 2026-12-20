@@ -9,6 +9,8 @@ from pydantic import BaseModel, SecretStr
 
 from identity import Identity, identify
 from store import Store
+from study_sets import router as sets_router
+from documents import router as documents_router
 
 
 async def cleanup(store):
@@ -33,6 +35,8 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(sets_router)
+app.include_router(documents_router)
 
 
 @app.get("/health")

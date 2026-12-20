@@ -25,6 +25,7 @@ agent:
   max_turns: 4
 codex:
   command: codex app-server
+  approval_policy: on-request
   thread_sandbox: workspace-write
   turn_sandbox_policy:
     type: workspaceWrite

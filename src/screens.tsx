@@ -4,6 +4,7 @@ import { useAuth } from './auth'
 import { connectionRequest } from './api'
 import { SessionConnection } from './SessionConnection'
 import './screens.css'
+import { StudyLibrary } from './StudyLibrary'
 
 function Layout({ children, dashboard = false }: { children: ReactNode, dashboard?: boolean }) {
   return (
@@ -147,7 +148,10 @@ export function Dashboard() {
 
   return (
     <Layout dashboard>
-      {user && !busy && <SessionConnection userId={user.id} />}
+      {user && !busy && <>
+        <StudyLibrary userId={user.id} />
+        <SessionConnection userId={user.id} />
+      </>}
       {message && <p role="alert">{message}</p>}
       <footer className="study-account">
         <span><span className="sr-only">Signed in as </span><span>{user?.email}</span></span>

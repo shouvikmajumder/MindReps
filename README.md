@@ -63,3 +63,24 @@ When deploying, configure the production site and login redirect URLs in Supabas
 ## Engineering workflow
 
 See [product scope](docs/product.md), [architecture](docs/architecture.md), [agent instructions](AGENTS.md) and the [Symphony operator guide](docs/symphony.md).
+
+## Private study sets
+
+A maintainer applies both Supabase migrations in order. The second creates
+the private `study-materials` bucket, ownership policies, study sets and
+document records. Check that the project's Storage limit allows 25 MB files
+and the reverse proxy accepts multipart requests up to 26 MB. Keep request
+limits and rate limiting enabled on the proxy. No service-role key is used.
+
+On the dashboard, name a set, select files, optionally describe the desired
+coverage and choose **Create study set**. A set accepts 10 files and 100 MB
+total, with a maximum of 25 MB each. Supported formats are unencrypted PDF,
+DOCX, PPTX and UTF-8 TXT. Validation checks basic structure only. Treat
+downloads as untrusted. Files and coverage are saved privately without
+requiring an OpenAI connection. AI extraction is a future step.
+
+Select a saved set to edit it. Select a saved filename to download it.
+Removing a saved file takes effect immediately after confirmation. Uploads
+run one at a time. After an interruption, choose **Save changes** to retry
+remaining files. If you left the page, reopen the saved set, remove any
+incomplete entries, and reselect those files from your device.

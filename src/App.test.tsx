@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { App } from './App'
 
+vi.mock('./StudyLibrary', () => ({ StudyLibrary: () => null }))
+
 const auth = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
   getSession: vi.fn(),
@@ -28,6 +30,7 @@ function start(path: string, restored = false) {
     return { data: { subscription: { unsubscribe: vi.fn() } } }
   })
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  if (restored) screen.getByText(/OpenAI connection/).click()
   return userEvent.setup()
 }
 
