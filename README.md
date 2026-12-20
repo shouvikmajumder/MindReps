@@ -11,11 +11,11 @@ MindReps supports email signup, sign-in, session restoration, and sign-out. The 
 1. Use Node.js 22.12+ (with nvm, run `nvm install` in this directory) and run `npm ci`.
 2. If these settings are missing, use `.env.example` as a template for `.env.local`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. Vite exposes these values to the browser. Never use a secret or service role key here.
 3. In Supabase Auth, enable email signup and email confirmation. Set the minimum password length to 8. For local development, set the site URL to `http://localhost:5173` and add `http://localhost:5173/login` to the allowed redirect URLs.
-4. Run `npm run dev -- --host localhost` and open [MindReps](http://localhost:5173/login). Restart Vite after changing environment variables.
+4. Complete the Python setup below, then run `npm run dev` and open [MindReps](http://localhost:5173/login). Restart Vite after changing environment variables.
 
 Without project settings, you can preview the forms. Submitting them displays a configuration error.
 
-## Run the backend
+## Python setup and local servers
 
 Use Python 3.12 and a single worker. From the project root run
 
@@ -24,12 +24,28 @@ python3 -m venv backend/.venv
 source backend/.venv/bin/activate
 python -m pip install -r backend/requirements.txt
 python -m pytest backend
-uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-Tests and `GET /health` work without credentials. Before starting the server for
-live use, export `SUPABASE_URL` (HTTPS) and `SUPABASE_PUBLISHABLE_KEY` in the
-backend shell for the same project as the frontend. No service role is needed.
+Run `npm run dev` from the project root to start both servers. Ctrl+C stops
+both. Stop existing development servers first. Ports 5173 and 8000 are fixed
+so browser redirects and the API proxy keep working. For separate terminals,
+use `npm run dev:frontend` and `npm run dev:backend`.
+
+The local launcher passes the two public Vite settings to Python as
+`SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. No service role is needed.
+For a standalone backend, set those two variables in its shell and run
+`uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000`.
+Tests and `GET http://127.0.0.1:8000/health` work without credentials.
+Health only checks the process. With an existing login, check the dashboard
+network responses for `GET /api/v1/openai` and `GET /api/v1/study-sets`.
+A 200 from both verifies session lookup and library reads. It cannot prove
+storage access. A maintainer can confirm the private bucket and policies
+in Supabase without uploading files. A 401 requires a valid login. For a
+503 check the backend terminal for a session migration or connectivity warning.
+
+To test local startup, shutdown, and port conflicts, stop both servers
+and run `node scripts/check-dev.mjs` from the project root.
+
 A maintainer must review and apply both migrations in `supabase/migrations` first.
 The first verifies active sessions. The second creates the private library.
 Vite proxies `/api` to port 8000. In production use same-origin HTTPS, limit
