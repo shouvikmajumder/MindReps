@@ -21,7 +21,12 @@ async function fails(script, overrides = {}) {
 
 assert.equal(await status(health), 0, 'Stop FastAPI before testing')
 assert.equal(await status(library), 0, 'Stop Vite before testing')
+function legacyKey(role) {
+  return 'test.' + Buffer.from(JSON.stringify({ role })).toString('base64url') + '.test'
+}
+
 for (const script of ['dev', 'dev:frontend']) {
+  await fails(script, { VITE_SUPABASE_PUBLISHABLE_KEY: legacyKey('service_role') })
   await fails(script, { VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_secret_test' })
 }
 for (const [host, port, other] of [['localhost', 5173, health], ['127.0.0.1', 8000, library]]) {
@@ -36,7 +41,11 @@ for (const [host, port, other] of [['localhost', 5173, health], ['127.0.0.1', 80
   }
 }
 
-const child = spawn(process.execPath, ['scripts/dev.mjs'], { env, stdio: 'inherit' })
+// Use a separate process group to reproduce terminal Ctrl+C without signaling this test.
+const child = spawn('npm', ['run', 'dev'], {
+  detached: true, stdio: 'inherit',
+  env: { ...env, VITE_SUPABASE_PUBLISHABLE_KEY: legacyKey('anon') },
+})
 const closed = once(child, 'close')
 try {
   for (let i = 0; i < 100 && child.exitCode === null; i++) {
@@ -46,11 +55,14 @@ try {
   assert.equal(await status(health), 200)
   assert.equal(await status(library), 401)
 } finally {
-  child.kill('SIGINT')
+  if (child.exitCode === null) process.kill(-child.pid, 'SIGINT')
   const timeout = setTimeout(() => child.kill('SIGKILL'), 10000)
-  const [code] = await closed
+  const [code, signal] = await closed
   clearTimeout(timeout)
-  assert.equal(code, 0)
+  assert.ok(code === 0 || signal === 'SIGINT' || code === 130)
+  for (let i = 0; i < 50 && (await status(health) || await status(library)); i++) {
+    await delay(100)
+  }
 }
 assert.equal(await status(health), 0)
 assert.equal(await status(library), 0)
