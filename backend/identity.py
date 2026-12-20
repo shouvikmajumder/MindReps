@@ -1,3 +1,4 @@
+import logging
 import os
 from uuid import UUID
 
@@ -32,5 +33,15 @@ async def identify(request: Request, authorization: str = Header("")) -> Identit
         if data is None:
             raise HTTPException(401, "Sign in again")
         return Identity.model_validate(data)
-    except (httpx.HTTPError, ValueError):
-        raise HTTPException(503, "Authentication unavailable") from None
+    except httpx.HTTPStatusError as error:
+        response = error.response
+        # Provider messages can contain sensitive details. Report only the category.
+        if response.status_code == 404 and b'PGRST202' in response.content:
+            logging.warning("Supabase cannot find mindreps_session. Check the active session migration and schema cache.")
+        else:
+            logging.warning("Supabase session check returned HTTP %d.", response.status_code)
+    except httpx.RequestError as error:
+        logging.warning("Supabase session connection failed (%s).", type(error).__name__)
+    except ValueError:
+        logging.warning("Invalid Supabase session response.")
+    raise HTTPException(503, "Authentication unavailable")
