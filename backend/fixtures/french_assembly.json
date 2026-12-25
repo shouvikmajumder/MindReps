@@ -1,0 +1,36 @@
+{
+  "passage": "On 20 June 1789, deputies of the French National Assembly gathered at a nearby tennis court because their usual meeting hall was locked. There they swore to remain together until France had a constitution. On the night of 4 August, the Assembly began dismantling feudal privileges. On 26 August, it adopted the Declaration of the Rights of Man and of the Citizen.",
+  "expected_concepts": [
+    {
+      "kind": "cause",
+      "claim": "The locked meeting hall prompted the deputies to assemble at the tennis court.",
+      "start": 0,
+      "end": 136,
+      "quote": "On 20 June 1789, deputies of the French National Assembly gathered at a nearby tennis court because their usual meeting hall was locked."
+    },
+    {
+      "kind": "commitment",
+      "claim": "The deputies pledged to stay together until there was a constitution.",
+      "start": 137,
+      "end": 205,
+      "quote": "There they swore to remain together until France had a constitution."
+    },
+    {
+      "kind": "sequence",
+      "claim": "The Assembly began dismantling feudal privileges before it adopted the Declaration.",
+      "start": 206,
+      "end": 363,
+      "quote": "On the night of 4 August, the Assembly began dismantling feudal privileges. On 26 August, it adopted the Declaration of the Rights of Man and of the Citizen."
+    }
+  ],
+  "omit": [
+    {
+      "claim": "Dismantling feudal privileges caused the Assembly to adopt the Declaration.",
+      "reason": "The passage dates the two August events but gives no cause for adoption."
+    },
+    {
+      "claim": "The king ordered the meeting hall locked.",
+      "reason": "The passage does not identify who locked the hall."
+    }
+  ]
+}
